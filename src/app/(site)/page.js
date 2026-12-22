@@ -164,7 +164,13 @@ export default async function Home() {
                 <ul>
                     {data?.map((photo) => (
                         <li key={photo._id}>
-                            <Link href={`/gallery/${photo.slug}`}>
+                            <Link
+                                href={
+                                    photo.gallery
+                                        ? `/gallery/${photo.gallery}`
+                                        : '/gallery'
+                                }
+                            >
                                 {photo.title}
                             </Link>
                         </li>

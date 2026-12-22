@@ -132,6 +132,7 @@ export const FEATURED_PHOTOS_QUERY = `
   _id,
   title,
   "slug": slug.current,
+  "gallery": *[_type == "gallery" && references(^._id) && defined(slug.current)][0].slug.current,
   "image": coalesce(rawImage, image),
   "imageUrl": coalesce(rawImage.asset->url, image.asset->url),
   "lqip": coalesce(rawImage.asset->metadata.lqip, image.asset->metadata.lqip)

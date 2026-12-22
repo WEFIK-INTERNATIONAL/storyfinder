@@ -156,6 +156,9 @@ function galleryReducer(state, action) {
     }
 }
 
+// How many images must be in before the loader makes way for the gallery.
+const READY_COUNT = 24;
+
 export default function GalleryCanvas({ images = [] }) {
     const toggleSoundStore = useSoundStore((s) => s.toggleSound);
     const openImageStore = useGalleryStore((s) => s.openImage);
@@ -169,7 +172,8 @@ export default function GalleryCanvas({ images = [] }) {
     const handleImageLoad = useCallback(() => {
         loadedCountRef.current += 1;
         const count = loadedCountRef.current;
-        if (count === 12 || count === 24 || count === 48 || count >= 96) {
+        // The loader hides at READY_COUNT; after that a few updates are enough.
+        if (count <= READY_COUNT || count === 48 || count >= 96) {
             setLoadedCount(count);
         }
     }, []);
@@ -183,9 +187,9 @@ export default function GalleryCanvas({ images = [] }) {
 
         if (sourceImages.length > 0 && sourceImages.length < 96) {
             while (sourceImages.length < 96) {
-                const randomImage =
-                    validImages[Math.floor(Math.random() * validImages.length)];
-                sourceImages.push(randomImage);
+                sourceImages.push(
+                    validImages[sourceImages.length % validImages.length]
+                );
             }
         }
 
@@ -1018,7 +1022,7 @@ export default function GalleryCanvas({ images = [] }) {
                         clearTimeout(failsafeTimerRef.current);
 
                         const checkImages = () => {
-                            if (loadedCountRef.current >= 24) {
+                            if (loadedCountRef.current >= READY_COUNT) {
                                 gsap.delayedCall(0.15, startGallery);
                             } else {
                                 setTimeout(checkImages, 100);
@@ -1153,7 +1157,7 @@ export default function GalleryCanvas({ images = [] }) {
 
     return (
         <>
-            {loadedCount < 24 && (
+            {loadedCount < READY_COUNT && (
                 <div
                     className="gallery-loader fixed inset-0 z-50 bg-black flex flex-col items-center justify-center transition-opacity duration-500"
                     style={{ opacity: 1 }}
@@ -1161,11 +1165,7 @@ export default function GalleryCanvas({ images = [] }) {
                     <div className="mb-8 relative">
                         <div className="text-white font-display text-6xl md:text-8xl flex items-baseline gap-2">
                             <span>
-                                {Math.round(
-                                    (loadedCountRef.current /
-                                        GRID_ITEMS.length) *
-                                        100
-                                )}
+                                {Math.round((loadedCount / READY_COUNT) * 100)}
                             </span>
                             <span className="text-[0.4em] opacity-40">%</span>
                         </div>
@@ -1175,7 +1175,7 @@ export default function GalleryCanvas({ images = [] }) {
                         <div
                             className="absolute top-0 left-0 h-full bg-[#ff6e14] transition-all duration-300 ease-out"
                             style={{
-                                width: `${(loadedCountRef.current / GRID_ITEMS.length) * 100}%`,
+                                width: `${(loadedCount / READY_COUNT) * 100}%`,
                             }}
                         />
                     </div>

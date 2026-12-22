@@ -1,4 +1,5 @@
 import React from 'react';
+import { notFound } from 'next/navigation';
 import Minimap from '@/components/ui/minimap/Minimap';
 
 import { client } from '@/lib/sanityClient';
@@ -14,7 +15,8 @@ export async function generateMetadata({ params, searchParams }) {
 
     if (!data) {
         return {
-            title: 'Gallery Not Found | Storyfinder',
+            title: 'Gallery Not Found',
+            robots: { index: false },
         };
     }
 
@@ -107,7 +109,7 @@ const Gallery = async ({ params }) => {
 
     const data = await client.fetch(GALLERY_QUERY, { slug });
 
-    if (!data) return null;
+    if (!data) notFound();
 
     const jsonLd = generateJsonLd(data, slug);
 

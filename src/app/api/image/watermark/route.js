@@ -2,6 +2,21 @@ import sharp from 'sharp';
 import { getWatermark } from '@/lib/watermarkHelper';
 import { checkRateLimit } from '@/lib/rateLimiter';
 
+const CMS_IMAGES = `/images/${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID}/`;
+
+function isCmsImage(value) {
+    try {
+        const url = new URL(value);
+        return (
+            url.protocol === 'https:' &&
+            url.host === 'cdn.sanity.io' &&
+            url.pathname.startsWith(CMS_IMAGES)
+        );
+    } catch {
+        return false;
+    }
+}
+
 export async function GET(req) {
     try {
         const { searchParams } = new URL(req.url);
@@ -9,6 +24,11 @@ export async function GET(req) {
 
         if (!imgUrl) {
             return new Response('Missing image', { status: 400 });
+        }
+        // Only photos from our own CMS: this must not fetch any address a
+        // visitor types in.
+        if (!isCmsImage(imgUrl)) {
+            return new Response('Unknown image', { status: 400 });
         }
 
         const ip =

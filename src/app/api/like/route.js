@@ -6,7 +6,7 @@ export async function POST(req) {
         const body = await req.json();
         const { documentId, action } = body;
 
-        if (!documentId) {
+        if (typeof documentId !== 'string' || !documentId) {
             return new Response('Missing documentId', { status: 400 });
         }
 
@@ -20,7 +20,12 @@ export async function POST(req) {
         const incrementValue = action === 'unlike' ? -1 : 1;
 
         await client
-            .patch(documentId)
+            .patch({
+                // Likes exist on photos and posts only; no other document
+                // may be changed from here.
+                query: '*[_id == $id && _type in ["photo", "post"]]',
+                params: { id: documentId },
+            })
             .setIfMissing({ likes: 0 })
             .inc({ likes: incrementValue })
             .commit();

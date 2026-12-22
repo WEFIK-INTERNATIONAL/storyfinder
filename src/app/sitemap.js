@@ -9,19 +9,23 @@ export default async function sitemap() {
         client.fetch(POSTS_QUERY),
     ]);
 
-    const galleryUrls = galleries.map((gallery) => ({
-        url: `${baseUrl}/gallery/${gallery.slug}`,
-        lastModified: new Date(),
-        changeFrequency: 'weekly',
-        priority: 0.8,
-    }));
+    const galleryUrls = galleries
+        .filter((gallery) => gallery.slug)
+        .map((gallery) => ({
+            url: `${baseUrl}/gallery/${gallery.slug}`,
+            lastModified: new Date(),
+            changeFrequency: 'weekly',
+            priority: 0.8,
+        }));
 
-    const blogUrls = posts.map((post) => ({
-        url: `${baseUrl}/blog/${post.slug}`,
-        lastModified: new Date(post.publishedAt || new Date()),
-        changeFrequency: 'monthly',
-        priority: 0.7,
-    }));
+    const blogUrls = posts
+        .filter((post) => post.slug)
+        .map((post) => ({
+            url: `${baseUrl}/blog/${post.slug}`,
+            lastModified: new Date(post.publishedAt || new Date()),
+            changeFrequency: 'monthly',
+            priority: 0.7,
+        }));
 
     const staticPages = [
         { route: '', changeFrequency: 'daily', priority: 1.0 },
